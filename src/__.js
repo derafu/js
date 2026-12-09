@@ -1,28 +1,32 @@
 /*! Generic functions | (c) 2025 Derafu DEV | MIT */
 
-// Import all modules.
-// Note: In a browser environment, these modules should be loaded before this
-// file. The modules are: Utils, UI, Validation, Tabs, FormValidation,
+// Note: In a browser environment, the modules should be loaded before this
+// file. The modules are: Utils, UI, ValidationL10nCl, Tabs, FormValidation,
 // FormFields, FormTables.
 
-// Main object where all functions will be assigned for backward compatibility.
-const __ = {};
+(function (root) {
+    'use strict';
 
-// Import Utils functions.
-if (typeof Utils !== 'undefined') {
-    __.generatePassword = Utils.generatePassword;
-    __.getCookie = Utils.getCookie;
-    __.getUserLanguage = Utils.getUserLanguage;
-    __.num = Utils.num;
-    __.empty = Utils.empty;
-    __.isInt = Utils.isInt;
-    __.isFloat = Utils.isFloat;
-    __.keyValues = Utils.keyValues;
-    __.selector = Utils.selector;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const Utils = require('./utils.js');
+    const node = typeof module === 'object' && module.exports;
+
+    /**
+     * A module: the one of the page in a browser, the file in Node.js.
+     *
+     * @param {string} name - Name of the module in the global object.
+     * @param {string} path - File of the module.
+     * @returns {Object|undefined} The module, if it is loaded.
+     */
+    function load(name, path) {
+        return root[name] || (node ? require(path) : undefined);
+    }
+
+    // Main object where all functions will be assigned for backward
+    // compatibility.
+    const __ = {};
+
+    // Import Utils functions.
+    const Utils = load('Utils', './utils.js');
+    if (Utils) {
         __.generatePassword = Utils.generatePassword;
         __.getCookie = Utils.getCookie;
         __.getUserLanguage = Utils.getUserLanguage;
@@ -32,29 +36,12 @@ if (typeof Utils !== 'undefined') {
         __.isFloat = Utils.isFloat;
         __.keyValues = Utils.keyValues;
         __.selector = Utils.selector;
-    } catch (e) {
-        // Module not found, continue
+        __.round = Utils.round;
     }
-}
 
-// Import UI functions.
-if (typeof UI !== 'undefined') {
-    __.popup = UI.popup;
-    __.table = UI.table;
-    __.notify = UI.notify;
-    __.copy = UI.copy;
-    __.paste = UI.paste;
-    __.share = UI.share;
-    __.loading = UI.loading;
-    __.alert = UI.alert;
-    __.confirm = UI.confirm;
-    __.scroll = UI.scroll;
-    __.deeplink = UI.deeplink;
-    __.print = UI.print;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const UI = require('./ui.js');
+    // Import UI functions.
+    const UI = load('UI', './ui.js');
+    if (UI) {
         __.popup = UI.popup;
         __.table = UI.table;
         __.notify = UI.notify;
@@ -67,70 +54,41 @@ if (typeof UI !== 'undefined') {
         __.scroll = UI.scroll;
         __.deeplink = UI.deeplink;
         __.print = UI.print;
-    } catch (e) {
-        // Module not found, continue
     }
-}
 
-// Import Validation functions.
-if (typeof ValidationL10nCl !== 'undefined') {
-    __.rut = ValidationL10nCl.rut;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const ValidationL10nCl = require('./validation/l10n-cl.js');
+    // Import Validation functions.
+    const ValidationL10nCl = load(
+        'ValidationL10nCl',
+        './validation/l10n-cl.js',
+    );
+    if (ValidationL10nCl) {
         __.rut = ValidationL10nCl.rut;
-    } catch (e) {
-        // Module not found, continue.
     }
-}
 
-// Import Tabs functions.
-if (typeof Tabs !== 'undefined') {
-    __.tabs = Tabs.init;
-    __.tabs_init = Tabs.init_old; // For backward compatibility.
-    // Add all tabs methods to the main object.
-    __.tabs.handleURLDeeplink = Tabs.handleURLDeeplink;
-    __.tabs.handleTabDeeplink = Tabs.handleTabDeeplink;
-    __.tabs.addLinksToTabCards = Tabs.addLinksToTabCards;
-    __.tabs.bindModalButtons = Tabs.bindModalButtons;
-    __.tabs.bindFormElements = Tabs.bindFormElements;
-    __.tabs.deeplink = Tabs.deeplink;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const Tabs = require('./tabs.js');
-        __.tabs = Tabs.init;
+    // Import Tabs functions: `__.tabs()` starts the tabs, and has the other
+    // functions of Tabs.
+    const Tabs = load('Tabs', './tabs.js');
+    if (Tabs) {
+        __.tabs = function () {
+            return Tabs.init();
+        };
         __.tabs_init = Tabs.init_old; // For backward compatibility.
-        // Add all tabs methods to the main object.
         __.tabs.handleURLDeeplink = Tabs.handleURLDeeplink;
         __.tabs.handleTabDeeplink = Tabs.handleTabDeeplink;
         __.tabs.addLinksToTabCards = Tabs.addLinksToTabCards;
         __.tabs.bindModalButtons = Tabs.bindModalButtons;
         __.tabs.bindFormElements = Tabs.bindFormElements;
         __.tabs.deeplink = Tabs.deeplink;
-    } catch (e) {
-        // Module not found, continue.
     }
-}
 
-// Import Form functions (for backward compatibility).
-if (typeof FormValidation !== 'undefined') {
-    __.Form = {};
-    __.Form.loading = FormValidation.loading;
-    __.Form.alert = FormValidation.alert;
-    __.Form.confirm = FormValidation.confirm;
-    __.Form.check = FormValidation.check;
-    __.Form.check_notempty = FormValidation.check_notempty;
-    __.Form.check_real = FormValidation.check_real;
-    __.Form.check_email = FormValidation.check_email;
-    __.Form.check_rut = FormValidation.check_rut;
-    __.Form.getFieldLabel = FormValidation.getFieldLabel;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const FormValidation = require('./form/validation.js');
+    // Import Form functions (for backward compatibility).
+    const FormValidation = load('FormValidation', './form/validation.js');
+    const FormFields = load('FormFields', './form/fields.js');
+    const FormTables = load('FormTables', './form/tables.js');
+    if (FormValidation || FormFields || FormTables) {
         __.Form = {};
+    }
+    if (FormValidation) {
         __.Form.loading = FormValidation.loading;
         __.Form.alert = FormValidation.alert;
         __.Form.confirm = FormValidation.confirm;
@@ -140,64 +98,28 @@ if (typeof FormValidation !== 'undefined') {
         __.Form.check_email = FormValidation.check_email;
         __.Form.check_rut = FormValidation.check_rut;
         __.Form.getFieldLabel = FormValidation.getFieldLabel;
-    } catch (e) {
-        // Module not found, continue.
     }
-}
-
-if (typeof FormFields !== 'undefined') {
-    if (!__.Form) {
-        __.Form = {};
-    }
-    __.Form.post = FormFields.post;
-    __.Form.showPassword = FormFields.showPassword;
-    __.Form.growup = FormFields.growup;
-    __.Form.fixFields = FormFields.fixFields;
-    __.Form.checkboxesSet = FormFields.checkboxesSet;
-    __.Form.removeOptions = FormFields.removeOptions;
-    __.Form.addOptions = FormFields.addOptions;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const FormFields = require('./form/fields.js');
-        if (!__.Form) {
-            __.Form = {};
-        }
+    if (FormFields) {
         __.Form.post = FormFields.post;
         __.Form.showPassword = FormFields.showPassword;
+        __.Form.generatePassword = FormFields.generatePassword;
         __.Form.growup = FormFields.growup;
         __.Form.fixFields = FormFields.fixFields;
         __.Form.checkboxesSet = FormFields.checkboxesSet;
         __.Form.removeOptions = FormFields.removeOptions;
         __.Form.addOptions = FormFields.addOptions;
-    } catch (e) {
-        // Module not found, continue.
     }
-}
-
-if (typeof FormTables !== 'undefined') {
-    if (!__.Form) {
-        __.Form = {};
-    }
-    __.Form.addJS = FormTables.addJS;
-    __.Form.delJS = FormTables.delJS;
-    __.Form.updateTablecheck = FormTables.updateTablecheck;
-} else if (typeof module === 'object' && module.exports) {
-    // Node.js environment - import modules directly.
-    try {
-        const FormTables = require('./form/tables.js');
-        if (!__.Form) {
-            __.Form = {};
-        }
+    if (FormTables) {
         __.Form.addJS = FormTables.addJS;
         __.Form.delJS = FormTables.delJS;
         __.Form.updateTablecheck = FormTables.updateTablecheck;
-    } catch (e) {
-        // Module not found, continue.
     }
-}
 
-// Export module for use in node.js.
-if (typeof module === 'object' && module.exports) {
-    module.exports = __;
-}
+    // Export module for use in Node.js, or leave it in the global object of the
+    // browser.
+    if (node) {
+        module.exports = __;
+    } else {
+        root.__ = __;
+    }
+})(globalThis);

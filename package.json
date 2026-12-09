@@ -1,6 +1,6 @@
 {
   "name": "derafu-js",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Why use a JS framework if we can do all from scratch?",
   "main": "src/derafu.js",
   "files": [
@@ -14,7 +14,8 @@
     "lint:check": "eslint src/ --max-warnings=0",
     "format": "prettier --write src/",
     "format:check": "prettier --check src/",
-    "test": "jest --forceExit"
+    "test": "playwright test",
+    "coverage": "node tests/coverage.mjs clean && COVERAGE=1 playwright test && node tests/coverage.mjs report"
   },
   "keywords": [
     "javascript",
@@ -35,11 +36,16 @@
     "url": "https://github.com/derafu/js/issues"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "bootbox": "6.0.4",
+    "bootstrap": "5.3.8",
+    "bootstrap-datepicker": "1.10.0",
     "eslint": "^8.57.0",
+    "jquery": "3.7.1",
+    "monocart-coverage-reports": "3.3.1",
+    "notyf": "3.10.0",
     "prettier": "^3.2.5",
-    "jest": "^29.7.0",
-    "jest-puppeteer": "^10.1.4",
-    "puppeteer": "^24.15.0"
+    "select2": "4.1.0-rc.0"
   },
   "engines": {
     "node": ">=22.0.0"

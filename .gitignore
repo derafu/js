@@ -1,6 +1,10 @@
 # Package files and directories.
 tests/node_modules/
 
+# Results of the browser tests (Playwright).
+test-results/
+playwright-report/
+
 # Node.js and Vite build.
 node_modules/
 public/static/
