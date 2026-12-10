@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures.mjs';
+import { dialogButton, expect, test } from '../fixtures.mjs';
 
 /** The page with every library and derafu-js, and some HTML in it. */
 async function open(page, html = '', url = '/tests/pages/all.html') {
@@ -136,7 +136,7 @@ test.describe('FormFields.growup()', () => {
         await expect(page.locator('.bootbox .modal-title')).toHaveText('Edit field: notes');
         await expect(page.locator('.bootbox textarea')).toHaveValue('short');
         await page.locator('.bootbox textarea').fill('a text longer than ten');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         expect(await page.inputValue('#text')).toBe('a text lon');
     });
@@ -146,7 +146,7 @@ test.describe('FormFields.growup()', () => {
 
         await page.evaluate(() => FormFields.growup(document.getElementById('text')));
         await page.locator('.bootbox textarea').fill('changed');
-        await page.locator('.bootbox .bootbox-cancel').click();
+        await dialogButton(page, 'cancel').click();
 
         expect(await page.inputValue('#text')).toBe('short');
     });

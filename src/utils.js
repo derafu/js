@@ -100,9 +100,9 @@
         // lowercase).
         const allowedLanguages = ['es-cl', 'es-es', 'en-us'];
 
-        // Check if we're in a browser environment.
-        if (typeof navigator === 'undefined') {
-            // Node.js environment - return default language.
+        // Without a page (Node.js, which has a navigator with the language of
+        // the system) the language is the default one.
+        if (typeof document === 'undefined') {
             Utils._userLanguage = allowedLanguages[0];
             return allowedLanguages[0];
         }

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { expect, test } from '../fixtures.mjs';
 
@@ -256,5 +257,13 @@ test.describe('Utils in Node', () => {
         expect([Utils.empty({}), Utils.empty({ a: 1 })]).toEqual([true, false]);
         expect(Utils.num('1234.5', 1, 'es-cl')).toBe('1.234,5');
         expect(Utils.round(1.005, 2)).toBe(1.01);
+    });
+
+    test('the language is the first one whatever the language of the system, which Node gives in its navigator', () => {
+        const language = execFileSync(process.execPath, ['-e', "process.stdout.write(require('./src/utils.js').getUserLanguage())"], {
+            env: { ...process.env, LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' },
+        });
+
+        expect(String(language)).toBe('es-cl');
     });
 });

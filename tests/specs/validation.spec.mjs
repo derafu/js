@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures.mjs';
+import { dialogButton, expect, test } from '../fixtures.mjs';
 
 /** The page with every library and derafu-js, and a form in it. */
 async function open(page, html, url = '/tests/pages/all.html') {
@@ -180,7 +180,7 @@ test.describe('FormValidation.check()', () => {
 
         expect(result).toEqual([false, 'form-control check integer is-invalid', 'check notempty email', '']);
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('Age must be an integer!');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
         await expect(page.locator('#age')).toBeFocused();
     });
 
@@ -280,7 +280,7 @@ test.describe('the deprecated functions', () => {
 
         await page.evaluate(() => FormValidation.confirm(document.getElementById('form'), 'Sure?'));
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('Sure?');
-        await page.locator('.bootbox .bootbox-cancel').click();
+        await dialogButton(page, 'cancel').click();
         await expect(page.locator('.bootbox')).toHaveCount(0);
         await page.evaluate(() => FormValidation.loading('Wait'));
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('Wait');

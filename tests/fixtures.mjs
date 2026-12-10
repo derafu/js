@@ -11,6 +11,11 @@ export { expect } from '@playwright/test';
 
 export const test = base.extend({
     page: async ({ page }, use) => {
+        // Each dialog says when it has been shown (see dialogButton()).
+        await page.addInitScript(() => {
+            document.addEventListener('shown.bs.modal', event => event.target.setAttribute('data-shown', ''));
+        });
+
         if (!process.env.COVERAGE) {
             await use(page);
 
@@ -26,3 +31,12 @@ export const test = base.extend({
         }
     },
 });
+
+/**
+ * A button of the dialog of bootbox (`accept` or `cancel`), once the dialog has
+ * been shown: Bootstrap does not hide a dialog that is still coming in, so a
+ * click during its transition (which a slow machine gives) leaves it open.
+ */
+export function dialogButton(page, button) {
+    return page.locator(`.bootbox[data-shown] .bootbox-${button}`);
+}

@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures.mjs';
+import { dialogButton, expect, test } from '../fixtures.mjs';
 
 /** The page with every library and derafu-js, and some HTML in it. */
 async function open(page, html = '') {
@@ -230,7 +230,7 @@ test.describe('UI.share()', () => {
         await expect(page.locator('.bootbox .modal-title')).toHaveText('Send message via whatsapp');
         await expect(page.locator('.bootbox .bootbox-input')).toHaveValue('+56 9 ');
         await page.locator('.bootbox .bootbox-input').fill('+56 9 1234 5678');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         const opened = await page.evaluate(() => window.opened);
         expect(opened).toBe('https://wa.me/56912345678?text=Total%3A%20%245%20%26%20more%20%231%3F');
@@ -245,7 +245,7 @@ test.describe('UI.share()', () => {
             window.open = () => null;
             UI.share('+56 9 1111 2222', 'Hi');
         });
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
         await expect(page.locator('.bootbox')).toHaveCount(0);
 
         expect(errors).toEqual([]);
@@ -276,7 +276,7 @@ test.describe('UI.loading() and UI.alert()', () => {
         await page.evaluate(() => UI.alert('The name is missing', document.getElementById('field')));
         await expect(page.locator('.bootbox .modal-title')).toHaveText('A problem occurred');
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('The name is missing');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         await expect(page.locator('#field')).toBeFocused();
     });
@@ -324,7 +324,7 @@ test.describe('UI.confirm()', () => {
 
         await page.click('#publish');
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('Send it?');
-        await page.locator('.bootbox .bootbox-cancel').click();
+        await dialogButton(page, 'cancel').click();
         await expect(page.locator('.bootbox')).toHaveCount(0);
 
         expect(page.url()).toContain('/tests/pages/all.html');
@@ -334,7 +334,7 @@ test.describe('UI.confirm()', () => {
         await open(page, FORM);
 
         await page.click('#publish');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         expect(await echoed(page)).toEqual([['name', 'Ana'], ['action', 'publish']]);
     });
@@ -350,7 +350,7 @@ test.describe('UI.confirm()', () => {
             });
         });
         await page.click('#publish');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
         await expect(page.locator('.bootbox')).toHaveCount(0);
 
         // The first submit, that the dialog stopped, and the one after accepting.
@@ -365,7 +365,7 @@ test.describe('UI.confirm()', () => {
 
         await page.click('#button');
         await expect(page.locator('.bootbox .bootbox-body')).toHaveText('Are you sure you want to perform this action?');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         expect(await echoed(page)).toEqual([['kept', '1'], ['go', 'yes']]);
     });
@@ -374,11 +374,11 @@ test.describe('UI.confirm()', () => {
         await open(page, FORM);
 
         await page.click('#link');
-        await page.locator('.bootbox .bootbox-cancel').click();
+        await dialogButton(page, 'cancel').click();
         expect(page.url()).toContain('/tests/pages/all.html');
 
         await page.click('#link');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
         await page.waitForURL('**/echo-link');
     });
 
@@ -387,7 +387,7 @@ test.describe('UI.confirm()', () => {
 
         await page.evaluate(() => document.getElementById('slow').addEventListener('submit', event => event.preventDefault()));
         await page.click('#send');
-        await page.locator('.bootbox .bootbox-accept').click();
+        await dialogButton(page, 'accept').click();
 
         await expect(page.locator('.bootbox .bootbox-body', { hasText: 'Sending...' })).toBeVisible();
     });
